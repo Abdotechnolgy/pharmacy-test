@@ -53,12 +53,8 @@ export default function AdminOffersPage() {
   }, []);
 
   const persist = async (next) => {
+    await saveOffers(next);
     setOffers(next);
-    try {
-      await saveOffers(next);
-    } catch (err) {
-      show(err.message || "حصل خطأ أثناء الحفظ", "error");
-    }
   };
 
   const productById = (id) => products.find((p) => p.id === Number(id));
@@ -381,8 +377,8 @@ export default function AdminOffersPage() {
       )}
 
       <p className="text-xs text-navy/40 mt-4 leading-relaxed">
-        العرض بيظهر في الموقع بس لو الحالة "نشط" وتاريخ النهاية لسه ما جاش. العروض اللي فات معادها بتتحول
-        تلقائيًا لـ"منتهي" وما تظهرش للعملاء حتى لو نسيت توقفها يدويًا.
+        العرض بيظهر في الموقع بس لو الحالة &quot;نشط&quot; وتاريخ النهاية لسه ما جاش. العروض اللي فات معادها بتتحول
+        تلقائيًا لـ&quot;منتهي&quot; وما تظهرش للعملاء حتى لو نسيت توقفها يدويًا.
       </p>
 
       <ConfirmDialog

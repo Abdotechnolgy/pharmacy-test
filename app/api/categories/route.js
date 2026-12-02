@@ -3,6 +3,17 @@ import { rowsToCamel, rowToCamel, objectToSnake } from "../../../lib/caseMap";
 import { isAuthorizedAdminRequest, unauthorizedResponse } from "../../../lib/requireAdmin";
 import { safeError } from "../../../lib/apiError";
 
+export const dynamic = "force-dynamic";
+
+function sanitizeSlug(raw) {
+  return String(raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^\u0600-\u06FFa-z0-9-]+/g, "")
+    .replace(/^-+|-+$/g, "");
+}
+
 // GET /api/categories
 export async function GET() {
   const { data, error } = await supabaseAdmin.from("categories").select("*").order("sort_order", { ascending: true });
@@ -27,8 +38,7 @@ export async function POST(request) {
   if (!slug || !slug.trim()) {
     slug = `category-${Date.now()}`; // توليد رابط تلقائي إذا لم يُرسل
   } else {
-    // تنظيف الرابط من أي حروف غير إنجليزية أو مسافات
-    slug = slug.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    slug = sanitizeSlug(slug);
     if (!slug) slug = `category-${Date.now()}`;
   }
 
@@ -65,7 +75,7 @@ export async function PUT(request) {
     if (name || title) updateData.name = name || title;
     
     if (slug) {
-       updateData.slug = slug.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+       updateData.slug = sanitizeSlug(slug);
        if (!updateData.slug) delete updateData.slug;
     }
 

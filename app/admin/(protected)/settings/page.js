@@ -173,7 +173,7 @@ export default function AdminSettingsPage() {
         <p className="text-xs text-navy/60 leading-relaxed">
           تسجيل الدخول بقى بإيميل وكلمة سر حقيقيين عن طريق <strong>Supabase Auth</strong>. لإضافة أدمن جديد أو
           تغيير كلمة السر، روح لـ Supabase Dashboard → Authentication → Users. أي مستخدم جديد لازم يتضاف كمان
-          في جدول <code className="bg-navy/5 rounded px-1 mx-1">user_roles</code> بدور "admin" عشان يقدر يدخل
+          في جدول <code className="bg-navy/5 rounded px-1 mx-1">user_roles</code> بدور &quot;admin&quot; عشان يقدر يدخل
           لوحة التحكم — راجع تعليمات <code className="bg-navy/5 rounded px-1 mx-1">supabase/schema-v2.sql</code>.
         </p>
       </div>

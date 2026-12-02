@@ -22,7 +22,11 @@ export default function ProductCard({ product, offer, onQuickView, compact = fal
   const pct = hasOffer && offer.oldPrice ? Math.round((1 - offer.newPrice / offer.oldPrice) * 100) : 0;
 
   const handleAdd = () => {
-    addItem({ ...product, price: displayPrice });
+    addItem({
+      ...product,
+      price: displayPrice,
+      ...(hasOffer && offer.oldPrice ? { oldPrice: offer.oldPrice } : {}),
+    });
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
   };

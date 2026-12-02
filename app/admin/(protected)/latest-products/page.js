@@ -92,7 +92,7 @@ export default function AdminLatestProductsPage() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-8">
         <h1 className="font-display font-bold text-navy text-xl">أحدث المنتجات</h1>
-        <p className="text-xs text-navy/50 mt-1">تحكم فيما يظهر في قسم "أحدث المنتجات" بالصفحة الرئيسية (أول {LIMIT} فقط بيظهروا)</p>
+        <p className="text-xs text-navy/50 mt-1">تحكم فيما يظهر في قسم &quot;أحدث المنتجات&quot; بالصفحة الرئيسية (أول {LIMIT} فقط بيظهروا)</p>
       </div>
 
       {/* Mode toggle */}

@@ -45,12 +45,8 @@ export default function AdminServicesPage() {
 
   const persist = async (next) => {
     const sorted = sortServices(next);
+    await saveServices(sorted);
     setServices(sorted);
-    try {
-      await saveServices(sorted);
-    } catch (err) {
-      show(err.message || "حصل خطأ أثناء الحفظ", "error");
-    }
   };
 
   const resetForm = () => {
@@ -111,9 +107,13 @@ export default function AdminServicesPage() {
     setConfirmDelete(null);
   };
 
-  const toggleActive = (s) => {
-    persist(services.map((x) => (x.id === s.id ? { ...x, isActive: x.isActive === false } : x)));
-    show(s.isActive === false ? "تم تفعيل الخدمة" : "تم إيقاف الخدمة", "info");
+  const toggleActive = async (s) => {
+    try {
+      await persist(services.map((x) => (x.id === s.id ? { ...x, isActive: x.isActive === false } : x)));
+      show(s.isActive === false ? "تم تفعيل الخدمة" : "تم إيقاف الخدمة", "info");
+    } catch (err) {
+      show(err.message || "حصل خطأ أثناء الحفظ", "error");
+    }
   };
 
   const move = (s, direction) => {
@@ -139,7 +139,7 @@ export default function AdminServicesPage() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-8">
         <h1 className="font-display font-bold text-navy text-xl">الخدمات</h1>
-        <p className="text-xs text-navy/50 mt-1">تظهر في قسم "خدماتنا" بالصفحة الرئيسية، بنفس الترتيب هنا</p>
+        <p className="text-xs text-navy/50 mt-1">تظهر في قسم &quot;خدماتنا&quot; بالصفحة الرئيسية، بنفس الترتيب هنا</p>
       </div>
 
       <form onSubmit={handleSubmit} className="rounded-2xl bg-white border border-navy/10 p-5 mb-8 grid gap-4">

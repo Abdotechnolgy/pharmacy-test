@@ -8,24 +8,30 @@ import { waLink } from "../data/site";
 import { useCart } from "../context/CartContext";
 
 const NAV_LINKS = [
-  { label: "الرئيسية", href: "#hero" },
-  { label: "خدماتنا", href: "#services" },
+  { label: "الرئيسية", href: "/#hero" },
+  { label: "خدماتنا", href: "/#services" },
   { label: "المنتجات", href: "/categories" },
   { label: "العروض", href: "/offers" },
-  { label: "آراء العملاء", href: "#testimonials" },
-  { label: "الأسئلة الشائعة", href: "#faq" },
-  { label: "اتصل بنا", href: "#contact" },
+  { label: "آراء العملاء", href: "/#testimonials" },
+  { label: "الأسئلة الشائعة", href: "/#faq" },
+  { label: "اتصل بنا", href: "/#contact" },
 ];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [, setSettingsTick] = useState(0);
   const { count, open: openCart } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
+    const onSettings = () => setSettingsTick((t) => t + 1);
     window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("pharmacy:settings-updated", onSettings);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pharmacy:settings-updated", onSettings);
+    };
   }, []);
 
   return (
@@ -37,13 +43,13 @@ export default function Navbar() {
             : "bg-white/30 backdrop-blur-md border border-white/40 py-3"
         }`}
       >
-        <a href="#hero" className="flex items-center gap-3 shrink-0">
+        <Link href="/#hero" className="flex items-center gap-3 shrink-0">
           <LogoMark className="w-11 h-11" />
           <div className="leading-tight hidden sm:block">
             <p className="font-display font-bold text-emerald text-sm sm:text-base">صيدلية الدكتور</p>
             <p className="font-display font-extrabold text-navy text-sm sm:text-base -mt-0.5">سالم أحمد فؤاد</p>
           </div>
-        </a>
+        </Link>
 
         <ul className="hidden lg:flex items-center gap-7">
           {NAV_LINKS.map((l) => {

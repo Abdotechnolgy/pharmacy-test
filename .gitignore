@@ -8,6 +8,7 @@
 # env files — بيحتوي على مفاتيح سرية، أبدًا متترفعش لأي Git repo عام
 .env
 .env*.local
+env.local
 
 # misc
 .DS_Store

@@ -81,21 +81,13 @@ export default function AdminCategoriesPage() {
 
   const persistCategories = async (next) => {
     const sorted = sortCategories(next);
+    await saveCategories(sorted);
     setCategories(sorted);
-    try {
-      await saveCategories(sorted);
-    } catch (err) {
-      show(err.message || "حصل خطأ أثناء الحفظ", "error");
-    }
   };
 
   const persistProducts = async (next) => {
+    await saveProducts(next);
     setProducts(next);
-    try {
-      await saveProducts(next);
-    } catch (err) {
-      show(err.message || "حصل خطأ أثناء حفظ المنتجات", "error");
-    }
   };
 
   const countFor = (name) => countProductsInCategory(products, name);
@@ -184,7 +176,7 @@ export default function AdminCategoriesPage() {
           return;
         }
         const target = categories.find((c) => String(c.id) === String(reassignTo));
-        await persistProducts(moveProductsToCategory(products, confirmDelete.name, target.name));
+        await persistProducts(moveProductsToCategory(products, confirmDelete.name, target.name, target.id));
       }
       await deleteCategory(confirmDelete.id);
       setCategories((prev) => prev.filter((c) => c.id !== confirmDelete.id));
@@ -195,17 +187,25 @@ export default function AdminCategoriesPage() {
     setConfirmDelete(null);
   };
 
-  const toggleActive = (c) => {
-    persistCategories(categories.map((x) => (x.id === c.id ? { ...x, isActive: !x.isActive } : x)));
-    show(!c.isActive ? "تم تفعيل التصنيف" : "تم إيقاف التصنيف", "info");
+  const toggleActive = async (c) => {
+    try {
+      await persistCategories(categories.map((x) => (x.id === c.id ? { ...x, isActive: !x.isActive } : x)));
+      show(!c.isActive ? "تم تفعيل التصنيف" : "تم إيقاف التصنيف", "info");
+    } catch (err) {
+      show(err.message || "حصل خطأ أثناء الحفظ", "error");
+    }
   };
 
-  const toggleHomepage = (c) => {
-    persistCategories(categories.map((x) => (x.id === c.id ? { ...x, showOnHomepage: !x.showOnHomepage } : x)));
-    show(!c.showOnHomepage ? "هيظهر في الرئيسية" : "اتخفى من الرئيسية", "info");
+  const toggleHomepage = async (c) => {
+    try {
+      await persistCategories(categories.map((x) => (x.id === c.id ? { ...x, showOnHomepage: !x.showOnHomepage } : x)));
+      show(!c.showOnHomepage ? "هيظهر في الرئيسية" : "اتخفى من الرئيسية", "info");
+    } catch (err) {
+      show(err.message || "حصل خطأ أثناء الحفظ", "error");
+    }
   };
 
-  const move = (c, direction) => {
+  const move = async (c, direction) => {
     const sorted = sortCategories(categories);
     const idx = sorted.findIndex((x) => x.id === c.id);
     const swapIdx = direction === "up" ? idx - 1 : idx + 1;
@@ -217,7 +217,11 @@ export default function AdminCategoriesPage() {
       if (x.id === b.id) return { ...x, sortOrder: a.sortOrder };
       return x;
     });
-    persistCategories(nextList);
+    try {
+      await persistCategories(nextList);
+    } catch (err) {
+      show(err.message || "حصل خطأ أثناء الحفظ", "error");
+    }
   };
 
   const handleImageUrl = (e) => {
@@ -268,7 +272,7 @@ export default function AdminCategoriesPage() {
             الحد الأقصى للتصنيفات في الصفحة الرئيسية
           </label>
           <p className="text-xs text-navy/50 mt-0.5">
-            لو عدد التصنيفات "يظهر في الرئيسية" أكبر من الرقم ده، هيظهر زرار "عرض كل الأقسام" يودي لصفحة /categories.
+            لو عدد التصنيفات &quot;يظهر في الرئيسية&quot; أكبر من الرقم ده، هيظهر زرار &quot;عرض كل الأقسام&quot; يودي لصفحة /categories.
           </p>
         </div>
         <input
@@ -475,8 +479,8 @@ export default function AdminCategoriesPage() {
       )}
 
       <p className="text-xs text-navy/40 mt-4 leading-relaxed">
-        "الرئيسية" بتتحكم هل التصنيف يظهر في الصفحة الرئيسية ولا لأ — التصنيف يفضل شغال وصفحته موجودة حتى لو مخفي منها.
-        "نشط" لو اتوقف، صفحة التصنيف نفسها بتختفي بالكامل.
+        &quot;الرئيسية&quot; بتتحكم هل التصنيف يظهر في الصفحة الرئيسية ولا لأ — التصنيف يفضل شغال وصفحته موجودة حتى لو مخفي منها.
+        &quot;نشط&quot; لو اتوقف، صفحة التصنيف نفسها بتختفي بالكامل.
       </p>
 
       <ConfirmDialog

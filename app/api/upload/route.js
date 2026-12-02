@@ -2,7 +2,13 @@ import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 import { isAuthorizedAdminRequest, unauthorizedResponse } from "../../../lib/requireAdmin";
 import { safeError } from "../../../lib/apiError";
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MIME_TO_EXT = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+const ALLOWED_TYPES = Object.keys(MIME_TO_EXT);
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_BUCKETS = ["products", "categories", "offers", "services", "blog"];
 
@@ -29,12 +35,12 @@ export async function POST(request) {
     return Response.json({ error: "حجم الصورة كبير أوي — الحد الأقصى 5 ميجابايت" }, { status: 400 });
   }
 
-  const ext = file.name.split(".").pop();
+  const ext = MIME_TO_EXT[file.type] || "jpg";
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const { error: uploadError } = await supabaseAdmin.storage.from(bucket).upload(path, buffer, { contentType: file.type });
-  if (uploadError) return Response.json({ error: uploadError.message }, { status: 500 });
+  if (uploadError) return safeError(uploadError);
 
   const { data: publicUrlData } = supabaseAdmin.storage.from(bucket).getPublicUrl(path);
   return Response.json({ url: publicUrlData.publicUrl, path });
@@ -48,8 +54,8 @@ export async function DELETE(request) {
   const bucket = searchParams.get("bucket");
   const path = searchParams.get("path");
 
-  if (!ALLOWED_BUCKETS.includes(bucket) || !path) {
-    return Response.json({ error: "بيانات ناقصة" }, { status: 400 });
+  if (!ALLOWED_BUCKETS.includes(bucket) || !path || path.includes("..") || path.includes("/") || path.includes("\\")) {
+    return Response.json({ error: "بيانات غير صحيحة" }, { status: 400 });
   }
   const { error } = await supabaseAdmin.storage.from(bucket).remove([path]);
   if (error) return safeError(error);

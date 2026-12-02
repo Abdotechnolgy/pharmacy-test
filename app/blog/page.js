@@ -4,6 +4,8 @@ import Seal from "../../components/Seal";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { rowsToCamel } from "../../lib/caseMap";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "المدونة الصحية",
   description: "مقالات ونصائح صحية من فريق صيدلية الدكتور سالم أحمد فؤاد بأبو المطامير، محافظة البحيرة.",

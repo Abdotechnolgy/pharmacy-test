@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Truck, MessageCircle, Pill, Clock, Sparkles, ArrowUpLeft } from "lucide-react";
+import { Truck, MessageCircle, Pill, Clock, Sparkles, ArrowUpLeft, Heart, ShieldCheck } from "lucide-react";
 import Seal from "./Seal";
 import Reveal from "./Reveal";
 import { waLink } from "../data/site";
 import { SERVICES as SEED_SERVICES } from "../data/services";
 import { loadServices, getHomepageServices } from "../lib/servicesStore";
 
-const ICONS = { Truck, MessageCircle, Pill, Clock, Sparkles };
+const ICONS = { Truck, MessageCircle, Pill, Clock, Sparkles, Heart, ShieldCheck };
 
 function ServiceCard({ s }) {
   const Icon = ICONS[s.icon] || Sparkles;

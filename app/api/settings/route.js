@@ -3,6 +3,8 @@ import { rowToCamel, objectToSnake } from "../../../lib/caseMap";
 import { isAuthorizedAdminRequest, unauthorizedResponse } from "../../../lib/requireAdmin";
 import { safeError } from "../../../lib/apiError";
 
+export const dynamic = "force-dynamic";
+
 // صف واحد بس (id=1) — إعدادات الموقع العامة (واتساب، خرائط، سوشيال ميديا)
 export async function GET() {
   const { data, error } = await supabaseAdmin.from("site_settings").select("*").eq("id", 1).single();

@@ -19,7 +19,7 @@ export default function BookingForm() {
   const validate = () => {
     const next = {};
     if (form.name.trim().length < 2) next.name = "من فضلك أدخل اسمك بالكامل";
-    if (!/^01[0-2,5]\d{8}$/.test(form.phone.trim())) next.phone = "أدخل رقم موبايل مصري صحيح (مثال: 01xxxxxxxxx)";
+    if (!/^01[0125]\d{8}$/.test(form.phone.trim())) next.phone = "أدخل رقم موبايل مصري صحيح (مثال: 01xxxxxxxxx)";
     setErrors(next);
     return Object.keys(next).length === 0;
   };

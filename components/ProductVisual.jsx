@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { Pill, Sparkles, Leaf, Heart, Droplet, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Pill, Sparkles, Leaf, Heart, Droplet, Sun, Layers } from "lucide-react";
 
-const ICONS = { Pill, Sparkles, Leaf, Heart, Droplet, Sun };
+const ICONS = { Pill, Sparkles, Leaf, Heart, Droplet, Sun, Layers };
 
 // يعرض صورة المنتج الحقيقية لو موجودة، ولو مفيش صورة (أو فشل تحميلها)
 // بيرجع تلقائيًا لأيقونة القسم كبديل أنيق — مفيش صور مكسورة أبدًا.
 export default function ProductVisual({ icon, image, alt = "", className = "" }) {
   const Icon = ICONS[icon] || Pill;
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [image]);
+
   const showImage = Boolean(image) && !failed;
 
   return (

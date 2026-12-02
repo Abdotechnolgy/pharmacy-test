@@ -10,7 +10,8 @@ async function getCategory(slug) {
 }
 
 export async function generateMetadata({ params }) {
-  const category = await getCategory(params.slug);
+  const { slug } = await params;
+  const category = await getCategory(decodeURIComponent(slug));
   if (!category) return { title: "التصنيف" };
   return {
     title: category.name,
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function CategoryPage({ params }) {
-  return <CategoryCatalogClient slug={params.slug} />;
+export default async function CategoryPage({ params }) {
+  const { slug } = await params;
+  return <CategoryCatalogClient slug={decodeURIComponent(slug)} />;
 }

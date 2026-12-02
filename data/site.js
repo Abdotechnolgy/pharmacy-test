@@ -4,11 +4,11 @@ import { getSettingsCache } from "../lib/settingsCache";
 export const SITE = {
   name: "صيدلية الدكتور سالم أحمد فؤاد",
   whatsappNumber: "201080737870", // الرقم الأساسي (fallback) — القيمة الفعلية قابلة للتعديل من /admin/settings
-  phoneNumber: "+201000000000",
+  phoneNumber: "+201080737870",
   address: "شارع التوحيد والنور، بجوار برج الثورة، مدينة أبو المطامير، محافظة البحيرة",
   mapQuery: "شارع التوحيد والنور بجوار برج الثورة أبو المطامير البحيرة",
   workingHours: "خدمة مستمرة على مدار ٢٤ ساعة، طوال أيام الأسبوع",
-  baseUrl: "https://pharmacy-dr-salem-fouad.example.com", // غيّره لدومينك الحقيقي بعد النشر
+  baseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://pharmacy-dr-salem-fouad.vercel.app", // غيّره لدومينك الحقيقي بعد النشر
 };
 
 // which: "primary" (افتراضي) أو "secondary" — بيقرأ الرقم من cache الإعدادات

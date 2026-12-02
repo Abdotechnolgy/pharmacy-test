@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, ShoppingCart, MessageCircle, Check } from "lucide-react";
 import ProductVisual from "./ProductVisual";
 import { loadProducts } from "../lib/productsStore";
+import { loadOffers, getActiveOffersMap, discountPercent } from "../lib/offersStore";
 import { waLink } from "../data/site";
 import { useCart } from "../context/CartContext";
 
@@ -12,15 +13,26 @@ export default function ProductDetailClient({ product }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
   const [related, setRelated] = useState([]);
+  const [activeOffer, setActiveOffer] = useState(null);
 
   useEffect(() => {
-    loadProducts([]).then((all) => {
+    Promise.all([loadProducts([]), loadOffers([])]).then(([all, offers]) => {
       setRelated(all.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3));
+      const map = getActiveOffersMap(offers);
+      setActiveOffer(map[product.id] || null);
     });
   }, [product.category, product.id]);
 
+  const hasOffer = Boolean(activeOffer);
+  const displayPrice = hasOffer ? activeOffer.newPrice : product.price;
+  const pct = hasOffer ? discountPercent(activeOffer) : 0;
+
   const handleAdd = () => {
-    addItem(product);
+    addItem({
+      ...product,
+      price: displayPrice,
+      ...(hasOffer && activeOffer.oldPrice ? { oldPrice: activeOffer.oldPrice } : {}),
+    });
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
@@ -49,7 +61,17 @@ export default function ProductDetailClient({ product }) {
             </div>
 
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-navy mb-3">{product.name}</h1>
-            <p className="font-display font-bold text-emerald text-2xl mb-6">{product.price} ج.م</p>
+            <div className="flex items-center gap-3 mb-6 flex-wrap">
+              <p className="font-display font-bold text-emerald text-2xl">{displayPrice} ج.م</p>
+              {hasOffer && activeOffer.oldPrice && (
+                <p className="text-navy/40 line-through text-lg">{activeOffer.oldPrice} ج.م</p>
+              )}
+              {pct > 0 && (
+                <span className="text-xs font-bold text-white bg-emerald rounded-full px-3 py-1">
+                  خصم {pct}%
+                </span>
+              )}
+            </div>
 
             <p className="text-navy/65 leading-relaxed mb-8">
               {product.description} متوفر الآن في صيدلية الدكتور سالم أحمد فؤاد بمدينة أبو المطامير، محافظة
@@ -67,7 +89,7 @@ export default function ProductDetailClient({ product }) {
                 {added ? "أُضيف للسلة" : "أضف للسلة"}
               </button>
               <a
-                href={waLink(`مرحبًا، أرغب في طلب: ${product.name} (${product.price} ج.م)`)}
+                href={waLink(`مرحبًا، أرغب في طلب: ${product.name} (${displayPrice} ج.م)`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] text-white font-semibold py-3.5 hover:opacity-90 transition-all duration-300"

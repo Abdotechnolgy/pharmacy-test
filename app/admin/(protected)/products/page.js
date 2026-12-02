@@ -37,12 +37,8 @@ export default function AdminProductsPage() {
   }, []);
 
   const persist = async (next) => {
+    await saveProducts(next);
     setProducts(next);
-    try {
-      await saveProducts(next);
-    } catch (err) {
-      show(err.message || "حصل خطأ أثناء الحفظ", "error");
-    }
   };
 
   const handleSubmit = async (e) => {

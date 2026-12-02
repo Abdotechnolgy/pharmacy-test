@@ -3,20 +3,39 @@ import { rowToCamel, objectToSnake } from "../../../../lib/caseMap";
 import { isAuthorizedAdminRequest, unauthorizedResponse } from "../../../../lib/requireAdmin";
 import { safeError } from "../../../../lib/apiError";
 
+const ALLOWED_FIELDS = ["name", "slug", "description", "image", "icon", "isActive", "showOnHomepage", "featured", "sortOrder"];
+
+function pickAllowed(obj) {
+  const out = {};
+  for (const key of ALLOWED_FIELDS) {
+    if (obj[key] !== undefined) out[key] = obj[key];
+  }
+  return out;
+}
+
+function parseId(rawId) {
+  const num = Number(rawId);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
 // PUT /api/categories/:id — تعديل تصنيف واحد (أدمن بس)
 export async function PUT(request, { params }) {
   if (!(await isAuthorizedAdminRequest(request))) return unauthorizedResponse();
-  const body = await request.json();
-  const { id, ...rest } = body;
+  const { id: rawId } = await params;
+  const numId = parseId(rawId);
+  if (!numId) return Response.json({ error: "معرف غير صحيح" }, { status: 400 });
 
-  if (rest.slug != null && !/^[a-z0-9-]+$/.test(rest.slug)) {
-    return Response.json({ error: "الرابط (slug) لازم يكون حروف إنجليزية صغيرة وأرقام وشرطات بس" }, { status: 400 });
+  const body = await request.json();
+  const filtered = pickAllowed(body);
+
+  if (filtered.slug != null && !/^[\u0600-\u06FFa-z0-9-]+$/.test(filtered.slug)) {
+    return Response.json({ error: "الرابط (slug) لازم يكون حروف عربية أو إنجليزية صغيرة وأرقام وشرطات بس" }, { status: 400 });
   }
 
   const { data, error } = await supabaseAdmin
     .from("categories")
-    .update(objectToSnake(rest))
-    .eq("id", params.id)
+    .update(objectToSnake(filtered))
+    .eq("id", numId)
     .select()
     .single();
   if (error) {
@@ -29,8 +48,11 @@ export async function PUT(request, { params }) {
 // DELETE /api/categories/:id (أدمن بس) — بيتمنع لو فيه منتجات مرتبطة بالاسم ده
 export async function DELETE(request, { params }) {
   if (!(await isAuthorizedAdminRequest(request))) return unauthorizedResponse();
+  const { id: rawId } = await params;
+  const numId = parseId(rawId);
+  if (!numId) return Response.json({ error: "معرف غير صحيح" }, { status: 400 });
 
-  const { data: category } = await supabaseAdmin.from("categories").select("name").eq("id", params.id).single();
+  const { data: category } = await supabaseAdmin.from("categories").select("name").eq("id", numId).single();
   if (category) {
     const { count } = await supabaseAdmin
       .from("products")
@@ -41,7 +63,7 @@ export async function DELETE(request, { params }) {
     }
   }
 
-  const { error } = await supabaseAdmin.from("categories").delete().eq("id", params.id);
+  const { error } = await supabaseAdmin.from("categories").delete().eq("id", numId);
   if (error) return safeError(error);
   return Response.json({ success: true });
 }

@@ -9,23 +9,42 @@ function flattenProduct(row) {
   return { ...camel, category: categories?.name || camel.category || "", categorySlug: categories?.slug || null };
 }
 
+const ALLOWED_FIELDS = ["name", "categoryId", "category", "price", "description", "image", "icon", "badge", "isActive"];
+
+function pickAllowed(obj) {
+  const out = {};
+  for (const key of ALLOWED_FIELDS) {
+    if (obj[key] !== undefined) out[key] = obj[key];
+  }
+  return out;
+}
+
+function parseId(rawId) {
+  const num = Number(rawId);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
 export async function PUT(request, { params }) {
   if (!(await isAuthorizedAdminRequest(request))) return unauthorizedResponse();
-  const body = await request.json();
-  const { id, categorySlug, ...rest } = body;
+  const { id: rawId } = await params;
+  const numId = parseId(rawId);
+  if (!numId) return Response.json({ error: "معرف غير صحيح" }, { status: 400 });
 
-  if (rest.price != null && !(Number(rest.price) > 0)) {
+  const body = await request.json();
+  const filtered = pickAllowed(body);
+
+  if (filtered.price != null && !(Number(filtered.price) > 0)) {
     return Response.json({ error: "السعر لازم يكون رقم أكبر من صفر" }, { status: 400 });
   }
-  if (rest.categoryId != null) {
-    const { data: cat } = await supabaseAdmin.from("categories").select("name").eq("id", rest.categoryId).single();
-    rest.category = cat?.name || rest.category || "";
+  if (filtered.categoryId != null) {
+    const { data: cat } = await supabaseAdmin.from("categories").select("name").eq("id", filtered.categoryId).single();
+    filtered.category = cat?.name || filtered.category || "";
   }
 
   const { data, error } = await supabaseAdmin
     .from("products")
-    .update(objectToSnake(rest))
-    .eq("id", params.id)
+    .update(objectToSnake(filtered))
+    .eq("id", numId)
     .select("*, categories(name, slug)")
     .single();
   if (error) return safeError(error);
@@ -34,7 +53,11 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   if (!(await isAuthorizedAdminRequest(request))) return unauthorizedResponse();
-  const { error } = await supabaseAdmin.from("products").delete().eq("id", params.id);
+  const { id: rawId } = await params;
+  const numId = parseId(rawId);
+  if (!numId) return Response.json({ error: "معرف غير صحيح" }, { status: 400 });
+
+  const { error } = await supabaseAdmin.from("products").delete().eq("id", numId);
   if (error) return safeError(error);
   return Response.json({ success: true });
 }

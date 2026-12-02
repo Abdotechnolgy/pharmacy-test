@@ -13,13 +13,15 @@ async function getPost(slug) {
 }
 
 export async function generateMetadata({ params }) {
-  const post = await getPost(params.slug);
+  const { slug } = await params;
+  const post = await getPost(decodeURIComponent(slug));
   if (!post) return { title: "المقال غير موجود" };
   return { title: post.title, description: post.excerpt };
 }
 
 export default async function BlogPostPage({ params }) {
-  const post = await getPost(params.slug);
+  const { slug } = await params;
+  const post = await getPost(decodeURIComponent(slug));
 
   if (!post) {
     return <div className="pt-32 pb-24 text-center text-navy/60">هذا المقال غير موجود.</div>;

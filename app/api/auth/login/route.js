@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
+import { supabaseAdmin, createAuthClient } from "../../../../lib/supabaseAdmin";
 import { SESSION_COOKIE } from "../../../../lib/adminAuth";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "../../../../lib/rateLimit";
 
@@ -27,7 +27,8 @@ export async function POST(request) {
     return NextResponse.json({ error: "لازم إيميل وكلمة سر" }, { status: 400 });
   }
 
-  const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
+  const authClient = typeof createAuthClient === "function" ? createAuthClient() : supabaseAdmin;
+  const { data, error } = await authClient.auth.signInWithPassword({ email, password });
 
   if (error || !data?.session) {
     return NextResponse.json({ error: "الإيميل أو كلمة السر غلط" }, { status: 401 });

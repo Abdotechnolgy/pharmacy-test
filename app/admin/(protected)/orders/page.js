@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Package, Phone, MapPin, ChevronDown, ChevronUp, ShoppingBag } from "lucide-react";
 import { useToast } from "../../../../components/admin/Toast";
 import { adminFetch } from "../../../../lib/adminFetch";
@@ -17,6 +17,8 @@ const STATUS_STYLES = {
 
 export default function AdminOrdersPage() {
   const { show } = useToast();
+  const showRef = useRef(show);
+  showRef.current = show;
   const [orders, setOrders] = useState([]);
   const [items, setItems] = useState({});
   const [expanded, setExpanded] = useState(null);
@@ -25,7 +27,7 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     adminFetch("/api/orders")
       .then(setOrders)
-      .catch((err) => show(err.message || "حصل خطأ أثناء تحميل الطلبات", "error"))
+      .catch((err) => showRef.current(err.message || "حصل خطأ أثناء تحميل الطلبات", "error"))
       .finally(() => setLoading(false));
   }, []);
 

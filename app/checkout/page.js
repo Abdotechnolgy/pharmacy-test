@@ -16,7 +16,7 @@ export default function CheckoutPage() {
   const { items, total, clearCart } = useCart();
   const [form, setForm] = useState({ name: "", phone: "", address: "", payment: "cod", notes: "" });
   const [errors, setErrors] = useState({});
-  const [placed, setPlaced] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
@@ -100,21 +100,36 @@ export default function CheckoutPage() {
       .join("\n");
 
     window.open(waLink(message), "_blank", "noopener,noreferrer");
-    setPlaced(true);
+    setPlacedOrder({ id: savedOrder?.id, phone: form.phone.trim(), total: savedTotal });
     clearCart();
   };
 
-  if (placed) {
+  if (placedOrder) {
     return (
       <div className="pt-32 pb-24 px-4 sm:px-6 min-h-[60vh] flex flex-col items-center text-center">
         <CheckCircle2 className="w-16 h-16 text-emerald mb-5" />
-        <h1 className="font-display font-bold text-2xl text-navy mb-3">تم إرسال طلبك بنجاح</h1>
+        <h1 className="font-display font-bold text-2xl text-navy mb-2">تم إرسال طلبك بنجاح</h1>
+        {placedOrder.id && (
+          <p className="text-sm font-bold text-emerald bg-emerald/10 rounded-full px-4 py-1.5 mb-3">
+            رقم الطلب: #{placedOrder.id}
+          </p>
+        )}
         <p className="text-navy/60 max-w-md mb-8">
           تم فتح واتساب برسالة تحتوي على تفاصيل طلبك — هيتواصل معاك فريق الصيدلية لتأكيد الطلب وميعاد التوصيل.
         </p>
-        <Link href="/" className="rounded-full bg-emerald text-ivory px-6 py-3 font-semibold hover:bg-navy transition-colors">
-          الرجوع للرئيسية
-        </Link>
+        <div className="flex flex-wrap gap-3 justify-center">
+          {placedOrder.id && (
+            <Link
+              href={`/track?id=${placedOrder.id}&phone=${encodeURIComponent(placedOrder.phone)}`}
+              className="rounded-full bg-navy text-ivory px-6 py-3 font-semibold hover:bg-emerald transition-colors"
+            >
+              تتبّع حالة طلبك
+            </Link>
+          )}
+          <Link href="/" className="rounded-full bg-emerald text-ivory px-6 py-3 font-semibold hover:bg-navy transition-colors">
+            الرجوع للرئيسية
+          </Link>
+        </div>
       </div>
     );
   }

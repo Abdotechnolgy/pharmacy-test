@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Phone, MapPin, ChevronDown, ChevronUp, Users, ShoppingBag } from "lucide-react";
 import { useToast } from "../../../../components/admin/Toast";
 import { adminFetch } from "../../../../lib/adminFetch";
 
 export default function AdminCustomersPage() {
   const { show } = useToast();
+  const showRef = useRef(show);
+  showRef.current = show;
   const [customers, setCustomers] = useState([]);
   const [orders, setOrders] = useState({});
   const [expanded, setExpanded] = useState(null);
@@ -15,7 +17,7 @@ export default function AdminCustomersPage() {
   useEffect(() => {
     adminFetch("/api/customers")
       .then(setCustomers)
-      .catch((err) => show(err.message || "حصل خطأ أثناء تحميل العملاء", "error"))
+      .catch((err) => showRef.current(err.message || "حصل خطأ أثناء تحميل العملاء", "error"))
       .finally(() => setLoading(false));
   }, []);
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPin, Clock, Phone, MessageCircle, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Clock, Phone, MessageCircle, ExternalLink, PackageSearch } from "lucide-react";
 import LogoMark from "./LogoMark";
 import SocialIcons from "./SocialIcons";
 import { SITE, waLink } from "../data/site";
@@ -19,6 +20,9 @@ export default function Footer() {
 
   useEffect(() => {
     loadSettings(SEED_SETTINGS).then(setSettings);
+    const onUpdate = () => loadSettings(SEED_SETTINGS).then(setSettings);
+    window.addEventListener("pharmacy:settings-updated", onUpdate);
+    return () => window.removeEventListener("pharmacy:settings-updated", onUpdate);
   }, []);
 
   return (
@@ -77,6 +81,12 @@ export default function Footer() {
               >
                 <Phone className="w-4 h-4" /> {SITE.phoneNumber}
               </a>
+              <Link
+                href="/track"
+                className="inline-flex items-center gap-2 text-sm bg-gold/20 text-gold hover:bg-gold hover:text-navy transition-colors rounded-xl px-4 py-2.5 w-fit font-semibold"
+              >
+                <PackageSearch className="w-4 h-4" /> تتبّع حالة طلبك
+              </Link>
             </div>
           </div>
 

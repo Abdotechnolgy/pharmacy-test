@@ -3,6 +3,8 @@ import { rowsToCamel, rowToCamel } from "../../../lib/caseMap";
 import { isAuthorizedAdminRequest, unauthorizedResponse } from "../../../lib/requireAdmin";
 import { safeError } from "../../../lib/apiError";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "../../../lib/rateLimit";
+import { getCustomerUserFromRequest } from "../../../lib/customerAuth";
+import { notifyAdmins } from "../../../lib/pushNotifications";
 
 // ============================================================================
 // حدود وقيم مسموحة — بتحكم في حجم الطلب المقبول من زائر مجهول، عشان تمنع
@@ -284,21 +286,37 @@ export async function POST(request) {
   // هنا. لو الأدمن راجع الطلب ولاقى إن العميل غيّر اسمه/عنوانه فعلاً، يقدر
   // يحدّث سجله يدويًا من لوحة التحكم (PUT /api/customers/:id، أدمن بس).
 
-  const { data: order, error: orderError } = await supabaseAdmin
+  const customerUser = await getCustomerUserFromRequest(request);
+  const orderPayload = {
+    customer_id: customerId,
+    customer_name: name,
+    customer_phone: phone,
+    customer_address: address,
+    notes: safeNotes,
+    payment_method: method,
+    subtotal,
+    total,
+    status: "pending", // الطلب دايمًا يبدأ pending — مراجعة يدوية من الصيدلية قبل أي تأكيد
+  };
+  if (customerUser?.id) {
+    orderPayload.user_id = customerUser.id;
+  }
+
+  let { data: order, error: orderError } = await supabaseAdmin
     .from("orders")
-    .insert({
-      customer_id: customerId,
-      customer_name: name,
-      customer_phone: phone,
-      customer_address: address,
-      notes: safeNotes,
-      payment_method: method,
-      subtotal,
-      total,
-      status: "pending", // الطلب دايمًا يبدأ pending — مراجعة يدوية من الصيدلية قبل أي تأكيد
-    })
+    .insert(orderPayload)
     .select()
     .single();
+
+  // توافق رجعي لو migration v4 (عمود user_id) لسه متنفذش في Supabase
+  if (orderError && orderPayload.user_id && orderError.code === "42703") {
+    const { user_id: _omit, ...fallbackPayload } = orderPayload;
+    ({ data: order, error: orderError } = await supabaseAdmin
+      .from("orders")
+      .insert(fallbackPayload)
+      .select()
+      .single());
+  }
   if (orderError) return safeError(orderError);
 
   const { error: itemsError } = await supabaseAdmin
@@ -312,6 +330,12 @@ export async function POST(request) {
     await supabaseAdmin.from("orders").delete().eq("id", order.id);
     return safeError(itemsError, "حصل خطأ أثناء حفظ عناصر الطلب، حاول تاني");
   }
+
+  await notifyAdmins({
+    title: `طلب جديد #${order.id}`,
+    body: `${name} (${phone}) — الإجمالي ${total} ج.م`,
+    data: { type: "new_order", orderId: order.id },
+  });
 
   return Response.json({ ...rowToCamel(order), items: rowsToCamel(orderItemsData) }, { status: 201 });
 }

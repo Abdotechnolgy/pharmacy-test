@@ -2,8 +2,16 @@ import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
 import { rowToCamel, rowsToCamel } from "../../../../lib/caseMap";
 import { isAuthorizedAdminRequest, unauthorizedResponse } from "../../../../lib/requireAdmin";
 import { safeError } from "../../../../lib/apiError";
+import { notifyCustomer } from "../../../../lib/pushNotifications";
 
 const VALID_STATUSES = ["pending", "confirmed", "processing", "completed", "cancelled"];
+const STATUS_LABELS = {
+  pending: "قيد الانتظار",
+  confirmed: "تم تأكيد طلبك",
+  processing: "جاري تجهيز طلبك",
+  completed: "تم تسليم طلبك",
+  cancelled: "تم إلغاء الطلب",
+};
 
 function parseId(rawId) {
   const num = Number(rawId);
@@ -34,5 +42,14 @@ export async function PUT(request, { params }) {
   }
   const { data, error } = await supabaseAdmin.from("orders").update({ status: body.status }).eq("id", numId).select().single();
   if (error) return safeError(error);
+
+  await notifyCustomer({
+    userId: data.user_id,
+    phone: data.customer_phone,
+    title: `تحديث حالة طلبك #${data.id}`,
+    body: STATUS_LABELS[data.status] || data.status,
+    data: { type: "order_status", orderId: data.id, status: data.status },
+  });
+
   return Response.json(rowToCamel(data));
 }

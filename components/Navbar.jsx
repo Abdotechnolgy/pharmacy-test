@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronLeft, ShoppingBag, Search } from "lucide-react";
+import { Menu, X, ChevronLeft, ShoppingBag, Search, User } from "lucide-react";
 import LogoMark from "./LogoMark";
 import { waLink } from "../data/site";
 import { useCart } from "../context/CartContext";
@@ -11,9 +11,9 @@ const NAV_LINKS = [
   { label: "الرئيسية", href: "/#hero" },
   { label: "خدماتنا", href: "/#services" },
   { label: "المنتجات", href: "/categories" },
+  { label: "أرسل روشتة", href: "/prescription" },
   { label: "العروض", href: "/offers" },
   { label: "آراء العملاء", href: "/#testimonials" },
-  { label: "الأسئلة الشائعة", href: "/#faq" },
   { label: "اتصل بنا", href: "/#contact" },
 ];
 
@@ -74,6 +74,9 @@ export default function Navbar() {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse" />
             مفتوحة الآن
           </span>
+          <Link href="/account" aria-label="حسابي" className="p-2 rounded-full text-navy hover:bg-navy/5 transition-colors">
+            <User className="w-5 h-5" />
+          </Link>
           <button onClick={openCart} aria-label="السلة" className="relative p-2 rounded-full text-navy hover:bg-navy/5 transition-colors">
             <ShoppingBag className="w-5 h-5" />
             {count > 0 && (
@@ -94,6 +97,9 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-0.5 lg:hidden">
+          <Link href="/account" aria-label="حسابي" className="p-2.5 rounded-lg text-emerald">
+            <User className="w-6 h-6" />
+          </Link>
           <Link href="/categories" aria-label="ابحث عن منتج" className="p-2.5 rounded-lg text-emerald">
             <Search className="w-6 h-6" />
           </Link>
